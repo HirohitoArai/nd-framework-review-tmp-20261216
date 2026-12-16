@@ -188,14 +188,22 @@ public class RenderMesh3D : MonoBehaviour
         }
     }
 
-    public FacetData3D[] GetBooleanMeshData()//Passing data for boolean operations
+    // Passing data for boolean operations.
+    // BooleanManager3D uses Geometry3D.FacetData3D (FacetVert/FacetNormal),
+    // while MeshData3D.SurfaceFaces uses Core.FacetInfo3D (V0..V2/Normal).
+    public Geometry3D.FacetData3D[] GetBooleanMeshData()
     {
+        if (_objectTransform == null) _objectTransform = GetComponent<Transform3D>();
+        if (_meshData == null) return System.Array.Empty<Geometry3D.FacetData3D>();
+        if (WorldVertices == null || WorldVertices.Length != _meshData.SurfaceFaces.Length * 3)
+            InitializeData();
         ApplyTransform();
-        var resultData = new FacetData3D[_meshData.SurfaceFaces.Length];
+        var resultData = new Geometry3D.FacetData3D[_meshData.SurfaceFaces.Length];
         for (int i = 0; i < _meshData.SurfaceFaces.Length; i++)
         {
             GA3D.RotateVector(_meshData.SurfaceFaces[i].Normal, _objectTransform.GeometricRotation, out Vector3 worldCoordinateNormal);
-            resultData[i] = new FacetData3D(WorldVertices[(i*3)+0],WorldVertices[(i*3)+1],WorldVertices[(i*3)+2], worldCoordinateNormal);
+            var verts = new Vector3[] { WorldVertices[(i*3)+0], WorldVertices[(i*3)+1], WorldVertices[(i*3)+2] };
+            resultData[i] = new Geometry3D.FacetData3D(verts, worldCoordinateNormal);
         }
         return resultData;
     }

@@ -3,7 +3,9 @@ using Core;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+#if UNITY_EDITOR
 using static UnityEditor.FilePathAttribute;
+#endif
 
 public class RenderMesh4D : MonoBehaviour
 {
@@ -274,22 +276,27 @@ public class RenderMesh4D : MonoBehaviour
         float order = Vector3.Dot(normal, Vector3.Cross(v1, v2));
         return order > 0;
     }
-    /*
-    public FacetData4D[] GetBooleanMeshData()//Passing data for boolean operations
+    // Passing data for boolean operations.
+    // BooleanManager4D uses Geometry4D.FacetData4D (FacetVert/FacetNormal),
+    // while MeshData4D.SurfaceFaces uses Core.FacetInfo4D (V0..V3/Normal).
+    public Geometry4D.FacetData4D[] GetBooleanMeshData()
     {
+        if (_objectTransform == null) _objectTransform = GetComponent<Transform4D>();
+        if (_meshData == null) return System.Array.Empty<Geometry4D.FacetData4D>();
+        if (WorldVertices == null || WorldVertices.Length != _meshData.SurfaceFaces.Length * 4)
+            InitializeData();
         ApplyTransform();
-        var resultData = new FacetData4D[_meshData.SurfaceFaces.Length];
+        var resultData = new Geometry4D.FacetData4D[_meshData.SurfaceFaces.Length];
         for (int i = 0; i < _meshData.SurfaceFaces.Length; i++)
         {
-            GA4D.RotateVector(_meshData.SurfaceFaces[i].FacetNormal, _objectTransform.GeometricRotation, out Vector4 worldCoordinateNormal);
+            GA4D.RotateVector(_meshData.SurfaceFaces[i].Normal, _objectTransform.GeometricRotation, out Vector4 worldCoordinateNormal);
             Vector4[] verts = new Vector4[4];
             for (int j = 0; j < verts.Length; j++)
             {
                 verts[j] = WorldVertices[(i*4)+j];
             }
-            resultData[i] = new FacetData4D(verts, worldCoordinateNormal);
+            resultData[i] = new Geometry4D.FacetData4D(verts, worldCoordinateNormal);
         }
         return resultData;
     }
-    */
 }
