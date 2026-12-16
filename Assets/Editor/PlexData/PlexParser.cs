@@ -280,7 +280,7 @@ public static class PlexParser
                 case "FACE":
                     ulong facetCount = reader.ReadUInt64();
                     // ó‚¯M‚ğ€”õ
-                    for (ulong i = 0; i < facetCount; i++) 
+                    while ((ulong)data.Facets.Count < facetCount)
                         data.Facets.Add(new PlexFacet(data.Dimension));
                 
                     for (ulong i = 0; i < facetCount; i++)
